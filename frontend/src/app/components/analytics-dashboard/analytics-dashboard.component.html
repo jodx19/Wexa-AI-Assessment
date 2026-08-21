@@ -1,0 +1,46 @@
+<div class="card">
+  <div style="margin-bottom: 2rem;">
+    <h2>Analytics Dashboard</h2>
+    <p class="text-secondary">Discover referral hotspots by finding dentists with the highest combined inbound and outbound referral connections (Degree Centrality).</p>
+  </div>
+
+  <div *ngIf="loading" class="loader"></div>
+  
+  <div *ngIf="error" class="error-state">
+    <strong>Error:</strong> {{ error }}
+  </div>
+
+  <div *ngIf="!loading && !error && hotspots.length === 0" class="empty-state">
+    <svg style="width: 48px; height: 48px; color: var(--teal-primary); margin-bottom: 1rem; opacity: 0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+    <p>No analytics data found.</p>
+  </div>
+
+  <div class="stat-grid" *ngIf="!loading && !error && hotspots.length > 0">
+    <div class="stat-card" *ngFor="let h of hotspots; let i = index">
+      <div class="stat-card-header">
+        <span class="rank-badge" [ngClass]="i === 0 ? 'rank-1' : (i === 1 ? 'rank-2' : (i === 2 ? 'rank-3' : 'rank-other'))">
+          #{{ i + 1 }}
+        </span>
+        <div class="dentist-info">
+          <h4>{{ h.name }}</h4>
+          <span class="mono text-secondary" style="font-size: 0.75rem;">{{ h.id }} - {{ h.specialty }}</span>
+        </div>
+      </div>
+      
+      <div class="stat-card-metrics">
+        <div class="metric">
+          <span class="metric-label">Outbound</span>
+          <span class="metric-value" style="color: var(--amber-accent);">{{ h.outbound }}</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Inbound</span>
+          <span class="metric-value" style="color: var(--teal-primary);">{{ h.inbound }}</span>
+        </div>
+        <div class="metric highlight">
+          <span class="metric-label">Total Hub Score</span>
+          <span class="metric-value score">{{ h.totalScore }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

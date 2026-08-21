@@ -1,0 +1,97 @@
+<div class="card">
+  <div style="margin-bottom: 1rem;">
+    <h2>Referral Network Explorer</h2>
+    <p class="text-secondary">Visualize the N-hop referral chains extending outward from a specific dentist.</p>
+  </div>
+  
+  <div class="controls">
+    <div class="form-group">
+      <label for="dentistId">Dentist ID</label>
+      <input type="text" id="dentistId" [(ngModel)]="dentistId" placeholder="e.g. D1">
+    </div>
+    <div class="form-group">
+      <label for="hops">Max Hops</label>
+      <input type="number" id="hops" [(ngModel)]="hops" min="1" max="5">
+    </div>
+    <button (click)="loadNetwork()" [disabled]="loading">
+      {{ loading ? 'Loading...' : 'Explore Network' }}
+    </button>
+  </div>
+
+  <div *ngIf="error" class="error-state" style="margin-top: 1rem; color: var(--coral-alert); background: #fef2f2; padding: 1rem; border-radius: 8px;">
+    <strong>Error:</strong> {{ error }}
+  </div>
+
+  <div *ngIf="emptyState" class="empty-state" style="margin-top: 2rem;">
+    <svg style="width: 48px; height: 48px; color: var(--teal-primary); margin-bottom: 1rem; opacity: 0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+    <p>No referral network found for this dentist.</p>
+  </div>
+</div>
+
+<div class="network-wrapper" [hidden]="emptyState && !loading">
+  <!-- Legend -->
+  <div class="network-legend">
+    <div class="legend-title">Specialty Guide</div>
+    <div class="legend-items">
+      <div class="legend-item" *ngFor="let spec of getSpecialtyKeys()">
+        <span class="legend-color" [style.backgroundColor]="specialtyColors[spec].bg" [style.borderColor]="specialtyColors[spec].border"></span>
+        <span class="legend-label">{{ spec }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card network-card">
+    <div *ngIf="loading" class="loader"></div>
+    <div #networkContainer class="network-container" [hidden]="loading || error || emptyState"></div>
+    
+    <!-- Controls -->
+    <div class="network-controls" [hidden]="loading || error || emptyState">
+      <button class="control-btn" (click)="zoomIn()" title="Zoom In">+</button>
+      <button class="control-btn" (click)="zoomOut()" title="Zoom Out">−</button>
+      <button class="control-btn" (click)="resetView()" title="Reset View">⟲</button>
+    </div>
+  </div>
+
+  <!-- Side Panel -->
+  <div class="side-panel" [class.open]="selectedNodeDetails">
+    <div class="side-panel-header">
+      <h3>Dentist Details</h3>
+      <button class="close-btn" (click)="closePanel()">×</button>
+    </div>
+    
+    <div class="side-panel-content" *ngIf="selectedNodeDetails">
+      <div class="detail-group">
+        <label>Name</label>
+        <div class="detail-value text-primary font-bold">{{ selectedNodeDetails.name }}</div>
+      </div>
+      <div class="detail-group">
+        <label>ID</label>
+        <div class="detail-value text-secondary">{{ selectedNodeDetails.id }}</div>
+      </div>
+      <div class="detail-group">
+        <label>Specialty</label>
+        <div class="detail-value">
+          <span class="badge" 
+                [style.backgroundColor]="specialtyColors[selectedNodeDetails.specialty || 'General']?.bg"
+                [style.borderColor]="specialtyColors[selectedNodeDetails.specialty || 'General']?.border"
+                [style.color]="specialtyColors[selectedNodeDetails.specialty || 'General']?.border">
+            {{ selectedNodeDetails.specialty || 'General' }}
+          </span>
+        </div>
+      </div>
+      
+      <ng-container *ngIf="selectedEdgeDetails">
+        <hr class="panel-divider">
+        <h4>Referral Connection</h4>
+        <div class="detail-group">
+          <label>Reason</label>
+          <div class="detail-value">{{ selectedEdgeDetails.reason }}</div>
+        </div>
+        <div class="detail-group">
+          <label>Date</label>
+          <div class="detail-value">{{ selectedEdgeDetails.date }}</div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>

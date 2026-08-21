@@ -1,0 +1,44 @@
+erDiagram
+    PATIENT {
+        string id PK
+        string name
+        string dob
+        string insuranceProvider
+    }
+    DENTIST {
+        string id PK
+        string name
+        string specialty
+        string clinicId FK
+    }
+    CLINIC {
+        string id PK
+        string name
+        string city
+    }
+    DIAGNOSIS {
+        string id PK
+        string code
+        string name
+    }
+    TREATMENT {
+        string id PK
+        string name
+        string category
+        float avgCostEGP
+    }
+    INSURANCEPLAN {
+        string id PK
+        string provider
+        string coverageType
+    }
+
+    PATIENT ||--o{ DENTIST : "VISITED {date}"
+    DENTIST }|--|| CLINIC : "WORKS_AT"
+    PATIENT ||--o{ DIAGNOSIS : "DIAGNOSED_WITH {date, byDentistId}"
+    DENTIST ||--o{ DENTIST : "REFERRED {date, reason}"
+    PATIENT ||--o{ DENTIST : "REFERRED_TO {date, reason}"
+    PATIENT ||--o{ TREATMENT : "RECEIVED {date, outcome}"
+    TREATMENT }|--|| DIAGNOSIS : "TREATS"
+    PATIENT ||--|| INSURANCEPLAN : "COVERED_BY"
+    INSURANCEPLAN ||--o{ TREATMENT : "COVERS"

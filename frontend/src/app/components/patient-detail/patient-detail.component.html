@@ -1,0 +1,59 @@
+<div class="header-actions">
+  <a routerLink="/patients" class="back-link">&larr; Back to Patients</a>
+</div>
+
+<div *ngIf="loading" class="loader"></div>
+
+<div *ngIf="error" class="error-state">
+  <strong>Error:</strong> {{ error }}
+</div>
+
+<div *ngIf="!loading && !error && pathway" class="pathway-container">
+  
+  <div class="card profile-card">
+    <h2 style="margin: 0 0 8px 0; color: var(--ink-navy);">{{ pathway.patient?.name }}</h2>
+    <p class="text-secondary mono" style="margin: 0; font-size: 0.875rem;">
+      DOB: {{ pathway.patient?.dob }} | 
+      <span class="pill-badge" style="margin-left: 8px;"
+            [ngClass]="pathway.patient?.insuranceProvider === 'Uninsured' ? 'pill-coral' : (pathway.patient?.insuranceProvider === 'Dentacare' ? 'pill-teal' : 'pill-amber')">
+        {{ pathway.patient?.insuranceProvider }}
+      </span>
+    </p>
+  </div>
+
+  <div class="grid">
+    <!-- Diagnoses -->
+    <div class="card">
+      <h3 style="margin-top: 0; color: var(--teal-primary);">Diagnoses</h3>
+      <div *ngIf="pathway.diagnoses.length === 0" class="text-secondary">No diagnoses found.</div>
+      <ul class="item-list">
+        <li *ngFor="let d of pathway.diagnoses">
+          <strong class="mono" style="color: var(--amber-accent);">{{ d.properties.code }}</strong> - {{ d.properties.name }}
+        </li>
+      </ul>
+    </div>
+
+    <!-- Treatments -->
+    <div class="card">
+      <h3 style="margin-top: 0; color: var(--teal-primary);">Treatments Received</h3>
+      <div *ngIf="pathway.treatments.length === 0" class="text-secondary">No treatments found.</div>
+      <ul class="item-list">
+        <li *ngFor="let t of pathway.treatments">
+          {{ t.properties.name }} <span class="cost">{{ t.properties.avgCostEGP }} EGP</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top: 0; color: var(--teal-primary);">Visit Timeline</h3>
+    <div *ngIf="pathway.visits.length === 0" class="text-secondary">No visits found.</div>
+    <div class="timeline">
+      <div class="timeline-item" *ngFor="let v of pathway.visits">
+        <div class="date mono">{{ v.date }}</div>
+        <div class="content">Visited <strong style="color: var(--ink-navy);">{{ v.dentistName }}</strong></div>
+      </div>
+    </div>
+  </div>
+
+</div>

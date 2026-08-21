@@ -1,0 +1,6 @@
+@DentalNetwork.Api_HostAddress = http://localhost:5148
+
+GET {{DentalNetwork.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

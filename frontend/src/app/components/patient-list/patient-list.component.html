@@ -1,0 +1,43 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2>Patients</h2>
+    <span class="text-secondary" *ngIf="!loading && !error"><strong>{{patients.length}}</strong> total records</span>
+  </div>
+
+  <div *ngIf="loading" class="loader"></div>
+  
+  <div *ngIf="error" class="error-state">
+    <strong>Error:</strong> {{ error }}
+  </div>
+
+  <div *ngIf="!loading && !error && patients.length === 0" class="empty-state">
+    <svg style="width: 48px; height: 48px; color: var(--teal-primary); margin-bottom: 1rem; opacity: 0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+    <p>No patients found. Have you run the seed script?</p>
+  </div>
+
+  <table *ngIf="!loading && !error && patients.length > 0">
+    <thead>
+      <tr>
+        <th>Patient ID</th>
+        <th>Name</th>
+        <th>DOB</th>
+        <th>Insurance</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of patients">
+        <td class="mono" style="color: var(--slate-secondary);">{{ p.id }}</td>
+        <td style="font-weight: 500; color: var(--ink-navy);">{{ p.name }}</td>
+        <td class="mono" style="font-size: 0.875rem;">{{ p.dob }}</td>
+        <td>
+          <span class="pill-badge" 
+                [ngClass]="p.insuranceProvider === 'Uninsured' ? 'pill-coral' : (p.insuranceProvider === 'Dentacare' ? 'pill-teal' : 'pill-amber')">
+            {{ p.insuranceProvider }}
+          </span>
+        </td>
+        <td><a [routerLink]="['/patients', p.id]" class="view-link">View Pathway &rarr;</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
