@@ -2,6 +2,29 @@
 
 A full-stack application backed by a graph database (CognoDB) to visualize and analyze patient referral networks among dentists. Built for the WEXA AI Take-Home Assignment.
 
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Backend | ASP.NET Core Web API on .NET 8, layered as Api / Application / Domain / Infrastructure, Swagger |
+| Graph access | Neo4j .NET driver (`Neo4j.Driver`) against a CognoDB instance, queried with Cypher |
+| Frontend | Angular 17, `vis-network` for graph rendering |
+| Seeding | `seed.cypher` and a Node script in `seed/` |
+| Deployment files | `backend/Dockerfile`, `railway.json` in `backend/` and `frontend/` |
+
+## Project structure
+
+```text
+backend/
+├── DentalNetwork.Api/             Controllers: Dentists, Patients, Analytics, Insurance, Health
+├── DentalNetwork.Application/     DTOs and repository interfaces
+├── DentalNetwork.Domain/          Entities
+└── DentalNetwork.Infrastructure/  Neo4j data access and repositories
+frontend/src/app/components/       network-explorer, patient-list, patient-detail, analytics-dashboard
+seed.cypher, seed/                 Sample data
+docs/data-model.mmd                Graph data model
+```
+
 ## Why a Graph Database?
 In a relational database (SQL), mapping a multi-hop referral network requires complex, expensive `JOIN` operations or recursive CTEs that scale poorly and are incredibly awkward to write and maintain. 
 
@@ -77,3 +100,8 @@ WITH collect(nodes(path)) AS nestedNodes, collect(relationships(path)) AS nested
 - **Client-Side BFS**: Computes the exact "Hop Distance" from the source node and displays it dynamically.
 - **Color-Coded Specialties**: Nodes are styled using a cohesive token palette mapping to dental specialties (e.g., Teal for General, Coral for Oral Surgeon), with an automatic legend.
 - **Graceful Error Handling**: If the graph database goes offline, the backend gracefully catches the exception and returns a `503 Service Unavailable`, which the frontend renders safely without breaking the app.
+
+## Notes
+
+- Never commit real database credentials. Set `COGNODB_URI`, `COGNODB_USER` and `COGNODB_PASSWORD` in your environment or an untracked `.env` file (see `.env.example`).
+- No license file is included in this repository.
